@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hellbender Runbook"
+  short_description: "Manage Hellbender submissions, retries, and ops memory."
+  default_prompt: "Use $hellbender-runbook to prepare or retry this Hellbender job without changing the approved scientific scope."
