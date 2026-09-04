@@ -1,6 +1,6 @@
 ---
 name: hellbender-runbook
-description: Cross-project Hellbender operations skill for preparing, submitting, and repairing jobs on the University of Missouri Hellbender cluster. Use when working with Hellbender access, SLURM submission, workload-specific resource choices, new workload types, shared operational memory, project-specific Hellbender memory, submission failures, early job death, or reusable cross-project lessons for DFT, ML, or other research workloads. This skill can be triggered directly or handed work by dft-mechanism-orchestrator before submission, retry, or Hellbender-specific troubleshooting. Always follow current Hellbender official usage rules first. Do not use for scientific interpretation or general long-term project planning outside Hellbender operations.
+description: "Use only when the user explicitly writes hellbender-runbook or Hellbender Runbook. Prepare, submit, or repair University of Missouri Hellbender cluster jobs under official rules. Do not infer it merely from SLURM, cluster, DFT, or ML work."
 ---
 
 ## Local Configuration
@@ -177,6 +177,8 @@ Before proposing commands, confirm:
 - correct partition and account assumptions
 - walltime plausibility
 - CPU or GPU alignment with the workload
+- quota and free capacity on both run and publication filesystems, with a
+  per-job large-output budget; remembered allocation limits are not live proof
 - Windows-to-Linux syntax risks if files were authored locally
 - whether a stable user-side operational convention already exists and should be reused
 
@@ -186,10 +188,17 @@ For a new submission:
 - choose the smallest sensible resource plan
 - prefer stable known launch patterns
 - name likely failure-sensitive points before launch
+- keep process completion, artifact publication, parsing, and scientific
+  acceptance separate. Output-copy failures must return a nonzero status,
+  preserve the source artifacts, and prevent any ready marker or dependency
+  release. Cleanup is allowed only after required artifacts are verified at
+  their destination; a hash of a truncated destination is not copy verification.
 
 For a failure:
 - classify the stage
 - identify the likeliest operational cause
+- inspect exit traps and cleanup paths as well as the main executable: an
+  ignored copy failure followed by cleanup can destroy the only complete output
 - recommend the smallest justified retry
 - if Antigravity produced the latest submission assets, inspect `_ag`-suffixed scripts and nearby logs first
 
